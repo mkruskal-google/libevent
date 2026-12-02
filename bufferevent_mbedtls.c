@@ -68,6 +68,11 @@ mbedtls_context_free(void *ssl, int flags)
 		bufferevent_mbedtls_dyncontext_free(ctx->ssl);
 	mm_free(ctx);
 }
+static void
+mbedtls_free_raw(void *ssl)
+{
+	bufferevent_mbedtls_dyncontext_free(ssl);
+}
 static int
 mbedtls_context_renegotiate(void *ssl)
 {
@@ -118,6 +123,10 @@ mbedtls_clear(void *ssl)
 }
 static void
 mbedtls_set_ssl_noops(void *ssl)
+{
+}
+static void
+mbedtls_set_bev_noops(struct bufferevent_ssl *bev)
 {
 }
 static int
@@ -307,7 +316,7 @@ bufferevent_get_mbedtls_error(struct bufferevent *bufev)
 static struct le_ssl_ops le_mbedtls_ops = {
 	mbedtls_context_init,
 	mbedtls_context_free,
-	(void (*)(void *))bufferevent_mbedtls_dyncontext_free,
+	mbedtls_free_raw,
 	mbedtls_context_renegotiate,
 	mbedtls_context_write,
 	mbedtls_context_read,
@@ -323,8 +332,8 @@ static struct le_ssl_ops le_mbedtls_ops = {
 	mbedtls_is_want_write,
 	be_mbedtls_get_fd,
 	be_mbedtls_bio_set_fd,
-	(void (*)(struct bufferevent_ssl *))mbedtls_set_ssl_noops,
-	(void (*)(struct bufferevent_ssl *))mbedtls_set_ssl_noops,
+	mbedtls_set_bev_noops,
+	mbedtls_set_bev_noops,
 	conn_closed,
 	print_err,
 };
